@@ -1,0 +1,10 @@
+# Untuk kredensial database
+.env
+
+# untuk enviroment/modul
+venv/
+env/
+.venv/
+
+# file vscode
+.vscode/

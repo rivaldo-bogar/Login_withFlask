@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Popup Tengah</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #fff;
+      color: #333;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* OVERLAY */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    /* POPUP BOX */
+    .popup {
+      background: #fff;
+      width: 90%;
+      max-width: 400px;
+      border-radius: 12px;
+      padding: 25px;
+      text-align: center;
+      animation: scaleIn 0.3s ease;
+    }
+
+    .popup h2 {
+      margin-bottom: 10px;
+    }
+
+    .popup p {
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    .close-btn {
+      background: #667eea;
+      color: white;
+      padding: 10px;
+      width: 100%;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+    }
+
+    @keyframes scaleIn {
+      from {
+        transform: scale(0.7);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button onclick="openPopup()">Tampilkan Popup</button>
+
+  <!-- POPUP -->
+  <div class="overlay" id="popupOverlay">
+    <div class="popup">
+      <h2>Berhasil 🎉</h2>
+      <p>Data Anda telah berhasil diproses.</p>
+      <button class="close-btn" onclick="closePopup()">Tutup</button>
+    </div>
+  </div>
+
+  <script>
+    function openPopup() {
+      document.getElementById("popupOverlay").style.display = "flex";
+    }
+
+    function closePopup() {
+      document.getElementById("popupOverlay").style.display = "none";
+    }
+  </script>
+
+</body>
+</html>
