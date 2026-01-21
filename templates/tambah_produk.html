@@ -88,10 +88,11 @@
 
           <tbody>
             <!-- CONTOH DATA -->
+             {% for get_produk in tpproduk%}
             <tr class="hover:bg-gray-50">
-              <td class="p-3 border">Sepatu Sneakers</td>
-              <td class="p-3 border">Rp 350.000</td>
-              <td class="p-3 border">Nyaman dan stylish</td>
+              <td class="p-3 border">{{get_produk.nama_produk}}</td>
+              <td class="p-3 border">Rp.{{"{:,.0f}".format(get_produk.harga_produk).replace(',','.')}}</td>
+              <td class="p-3 border">{{get_produk.deskripsi_produk}}</td>
               <td class="p-3 border text-center space-x-2">
                 <button class="bg-yellow-400 hover:bg-yellow-500 text-white px-3 py-1 rounded">
                   Edit
@@ -101,20 +102,8 @@
                 </button>
               </td>
             </tr>
-
-            <tr class="hover:bg-gray-50">
-              <td class="p-3 border">Jam Tangan</td>
-              <td class="p-3 border">Rp 750.000</td>
-              <td class="p-3 border">Elegan & tahan air</td>
-              <td class="p-3 border text-center space-x-2">
-                <button class="bg-yellow-400 hover:bg-yellow-500 text-white px-3 py-1 rounded">
-                  Edit
-                </button>
-                <button class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded">
-                  Delete
-                </button>
-              </td>
-            </tr>
+{%endfor%}
+            
           </tbody>
         </table>
       </div>

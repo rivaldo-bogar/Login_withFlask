@@ -45,8 +45,9 @@ def login():
                         
                     # --------- batas dibugging
                     if result:
-                        session['wel_txt']= val_username
+                        
                         print("Login anda sukses...")
+                        session['wel_txt']= val_username
                         session['percobaan'] = 0
                         return redirect(url_for('home_produk'))
                     else:
@@ -113,28 +114,36 @@ def home_produk():
     conn = get_database_connection()
     cursor = conn.cursor(dictionary=True)
     welcome_text = session.get('wel_txt')
-    if not welcome_text:
 
+    if not welcome_text:
          return redirect(url_for('login'))
     else:
-         query_base = """
-         SELECT produk.nama_produk,produk.harga_produk,produk.deskripsi_produk,user_login.email FROM produk JOIN user_login ON produk.id_user=user_login.id_user
-"""
-         cursor.execute(query_base)
-         data_produk = cursor.fetchall()
-         return render_template('home_produk.html',mentahan_produk=data_produk,welcome_text=welcome_text)
+         
+        query_base = """
+    SELECT produk.nama_produk,produk.harga_produk,produk.deskripsi_produk,user_login.email FROM produk JOIN user_login ON produk.id_user=user_login.id_user
+""" 
+        cursor.execute(query_base)
+        data_produk = cursor.fetchall()
+        return render_template('home_produk.html',mentahan_produk=data_produk,welcome_text=welcome_text)
     return render_template('home_produk.html',welcome_text=welcome_text)
 
 @app.route('/tambah_produk', methods=['POST','GET'])
 def tambah_produk():
     conn = get_database_connection()
-    cursor = conn.cursor(buffered=True)
+    cursor = conn.cursor(dictionary=True)
     email_log = session.get('wel_txt')
+    mylist_produk = """
+    SELECT produk.nama_produk,produk.harga_produk,produk.deskripsi_produk FROM produk JOIN user_login ON produk.id_user = user_login.id_user WHERE email = %s
+    """
+    cursor.execute(mylist_produk,(email_log,))
+    list_product = cursor.fetchall()
+    
     if not email_log:
 
          return redirect(url_for('login')) 
     else :
          if request.method == "POST":
+            cursor = conn.cursor(buffered=True)
             name_produk = request.form['name_produk']
             harga_produk = request.form['harga_produk']
             deskripsi_produk = request.form['deskripsi_produk']
@@ -152,12 +161,14 @@ def tambah_produk():
                         nil_product = (convert_id,name_produk,harga_produk,deskripsi_produk)
                         cursor.execute(add_product,nil_product)
                         conn.commit()
+                        return redirect(url_for('tambah_produk'))
 
             else:
                  print(f"Gagal memuat id..sepertinya ada masalah.")
+
     cursor.close()
     conn.close()     
-    return render_template('tambah_produk.html',email_log=email_log)
+    return render_template('tambah_produk.html',email_log=email_log,tpproduk=list_product)
     
 @app.route('/logout')
 def logout():
