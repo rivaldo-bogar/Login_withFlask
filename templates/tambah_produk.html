@@ -97,9 +97,11 @@
                 <button class="bg-yellow-400 hover:bg-yellow-500 text-white px-3 py-1 rounded">
                   Edit
                 </button>
-                <button class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded">
+                <a href="{{url_for('delete_btn',id_target=get_produk.id_produk)}}">
+                  <button class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded">
                   Delete
                 </button>
+                </a>
               </td>
             </tr>
 {%endfor%}

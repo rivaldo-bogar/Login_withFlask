@@ -45,7 +45,10 @@ def login():
                         
                     # --------- batas dibugging
                     if result:
-                        
+                        query_takeid = """SELECT produk.id_user FROM produk JOIN user_login ON produk.id_user=user_login.id_user WHERE email = %s AND is_delete = 0"""
+                        cursor.execute(query_takeid,(val_username,))
+                        takeking_id = cursor.fetchall()
+                        print(takeking_id)
                         print("Login anda sukses...")
                         session['wel_txt']= val_username
                         session['percobaan'] = 0
@@ -132,31 +135,36 @@ def tambah_produk():
     conn = get_database_connection()
     cursor = conn.cursor(dictionary=True)
     email_log = session.get('wel_txt')
+    print((email_log,))
     mylist_produk = """
-    SELECT produk.nama_produk,produk.harga_produk,produk.deskripsi_produk FROM produk JOIN user_login ON produk.id_user = user_login.id_user WHERE email = %s
+    SELECT produk.id_produk,produk.nama_produk,produk.harga_produk,produk.deskripsi_produk FROM produk JOIN user_login ON produk.id_user=user_login.id_user WHERE user_login.email = %s AND produk.is_delete = 0
     """
     cursor.execute(mylist_produk,(email_log,))
     list_product = cursor.fetchall()
-    
+    print(list_product)
+    cursor = conn.cursor(buffered=True)
+    cursor.execute("SELECT id_user FROM user_login WHERE email=%s",(email_log,))
+    id_user = cursor.fetchone()
+    convert_id = str(id_user[0])
+    session['user_id']=id_user[0]
+    #print(cover['id_produk'])
     if not email_log:
 
          return redirect(url_for('login')) 
     else :
          if request.method == "POST":
-            cursor = conn.cursor(buffered=True)
+            
             name_produk = request.form['name_produk']
             harga_produk = request.form['harga_produk']
             deskripsi_produk = request.form['deskripsi_produk']
-            cursor.execute("SELECT id_user FROM user_login WHERE email=%s",(email_log,))
-            id_user = cursor.fetchone()
-            convert_id = str(id_user[0])
+            
+
             if id_user:
                  if not name_produk or not name_produk.strip or not harga_produk or not harga_produk.strip():
                         print("Belum mengisi: nama produk dan harga")
                         return render_template('tambah_produk.html',email_log=email_log)
                  else :
                       
-                        print("berhail dapat ID")
                         add_product = "INSERT INTO produk(id_user,nama_produk,harga_produk,deskripsi_produk) VALUES(%s,%s,%s,%s)"
                         nil_product = (convert_id,name_produk,harga_produk,deskripsi_produk)
                         cursor.execute(add_product,nil_product)
@@ -175,7 +183,19 @@ def logout():
      session.clear()
      print("anda telah logout")
      return redirect(url_for('login'))
-     
+
+@app.route('/delete/<int:id_target>')
+def delete_btn(id_target):  
+    conn = get_database_connection()
+    cursor = conn.cursor(buffered=True)
+    take_id = session.get('user_id')
+    print(id_target)
+    print(f"ID berhasil ditemukan : {take_id}")
+    delete_query = "UPDATE produk SET is_delete = 1,deleted_at=NOW(),deleted_by = %s WHERE id_produk = %s AND id_user = %s"
+    cursor.execute(delete_query,(take_id,id_target,take_id))
+    conn.commit() 
+    return redirect(url_for('tambah_produk'))
+
 
 
 
